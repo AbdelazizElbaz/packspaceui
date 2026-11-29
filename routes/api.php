@@ -67,11 +67,37 @@ Route::middleware('auth:sanctum')->get('/check-admin', function (Request $reques
 });
 Route::middleware('auth:sanctum')->get('/navbarDashboard', function (Request $request) {
     return response()->json([
-      
+
         'name' => $request->user()->nomComplet,
         'email' => $request->user()->email,
-        
+
     ]);
+});
+
+// MCP Integration Routes
+Route::middleware('auth:sanctum')->group(function () {
+    // Setup & Configuration
+    Route::post('/setup/generate-key', [App\Http\Controllers\SetupController::class, 'generateApiKey']);
+    Route::get('/setup/integration-guide', [App\Http\Controllers\SetupController::class, 'getIntegrationGuide']);
+
+    // MCP endpoints (protected by ChatbotOnly and RateLimiter)
+    Route::middleware(['mcp.chatbot_only', 'mcp.rate_limiter'])->group(function () {
+        // Orders
+        Route::get('/mcp/orders', [App\Http\Controllers\MCPController::class, 'listOrders']);
+        Route::get('/mcp/orders/{id}', [App\Http\Controllers\MCPController::class, 'getOrder']);
+
+        // Clients
+        Route::get('/mcp/clients', [App\Http\Controllers\MCPController::class, 'listClients']);
+        Route::get('/mcp/clients/{id}', [App\Http\Controllers\MCPController::class, 'getClient']);
+
+        // Products
+        Route::get('/mcp/products', [App\Http\Controllers\MCPController::class, 'listProducts']);
+
+        // Reports
+        Route::get('/mcp/reports/revenue', [App\Http\Controllers\MCPController::class, 'revenueReport']);
+        Route::get('/mcp/reports/sales', [App\Http\Controllers\MCPController::class, 'salesReport']);
+        Route::get('/mcp/reports/analytics', [App\Http\Controllers\MCPController::class, 'analyticsReport']);
+    });
 });
 // Route لإعادة إرسال رابط التحقق
 // Route::post('/email/verification-notification', function (Request $request) {

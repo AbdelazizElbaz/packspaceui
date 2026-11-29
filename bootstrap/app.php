@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        
+        // MCP Middlewares
+        $middleware->alias([
+            'mcp.chatbot_only' => \App\Http\Middleware\MCPChatbotOnly::class,
+            'mcp.rate_limiter' => \App\Http\Middleware\MCPRateLimiter::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
