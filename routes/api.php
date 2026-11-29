@@ -80,6 +80,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/setup/generate-key', [App\Http\Controllers\SetupController::class, 'generateApiKey']);
     Route::get('/setup/integration-guide', [App\Http\Controllers\SetupController::class, 'getIntegrationGuide']);
 
+    // API Key Management (Admin only)
+    Route::prefix('api-keys')->group(function () {
+        Route::get('/', [App\Http\Controllers\ApiKeyManagementController::class, 'index']);
+        Route::post('/generate', [App\Http\Controllers\ApiKeyManagementController::class, 'generate']);
+        Route::post('/{keyId}/rotate', [App\Http\Controllers\ApiKeyManagementController::class, 'rotate']);
+        Route::post('/{keyId}/revoke', [App\Http\Controllers\ApiKeyManagementController::class, 'revoke']);
+        Route::get('/{keyId}/stats', [App\Http\Controllers\ApiKeyManagementController::class, 'stats']);
+        Route::get('/guide', [App\Http\Controllers\ApiKeyManagementController::class, 'guide']);
+    });
+
     // MCP endpoints (protected by ChatbotOnly and RateLimiter)
     Route::middleware(['mcp.chatbot_only', 'mcp.rate_limiter'])->group(function () {
         // Orders
