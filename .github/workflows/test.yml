@@ -111,11 +111,11 @@ jobs:
         with:
           node-version: '18'
           cache: 'npm'
-          cache-dependency-path: mcp-server/package-lock.json
+          cache-dependency-path: mcp-server/package.json
 
       - name: Install MCP dependencies
         working-directory: mcp-server
-        run: npm ci
+        run: npm install
 
       - name: Build MCP
         working-directory: mcp-server
